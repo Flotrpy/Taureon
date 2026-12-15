@@ -6,6 +6,8 @@ import subprocess
 import re
 import tempfile
 import threading
+import time
+from urllib.parse import urlsplit
 from flask import Flask, request, jsonify, send_file, render_template
 
 app = Flask(__name__)
@@ -13,6 +15,67 @@ DOWNLOAD_DIR = os.path.join(os.path.dirname(__file__), "downloads")
 os.makedirs(DOWNLOAD_DIR, exist_ok=True)
 
 jobs = {}
+
+MAX_URL_LENGTH = 2048
+JOB_TTL_SECONDS = int(os.environ.get("JOB_TTL_SECONDS", "3600"))
+
+
+def clean_url(value):
+    """Return a safe http(s) URL, or None.
+
+    The URL ends up on a yt-dlp command line, so a value such as ``--exec=...``
+    would be read as an option. Only absolute http and https URLs without
+    whitespace or control characters are accepted.
+    """
+    if not isinstance(value, str):
+        return None
+    url = value.strip()
+    if not url or len(url) > MAX_URL_LENGTH:
+        return None
+    if any(c.isspace() or ord(c) < 32 or ord(c) == 127 for c in url):
+        return None
+    try:
+        parts = urlsplit(url)
+        host = parts.hostname
+    except ValueError:
+        return None
+    if parts.scheme.lower() not in ("http", "https") or not host:
+        return None
+    return url
+
+
+def request_url():
+    """Read and validate the "url" field of a JSON request body.
+
+    Returns ``(url, None)`` or ``(None, (response, status))``.
+    """
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return None, (jsonify({"error": "Send a JSON object with a url"}), 400)
+    raw = data.get("url")
+    if not isinstance(raw, str) or not raw.strip():
+        return None, (jsonify({"error": "No URL provided"}), 400)
+    url = clean_url(raw)
+    if url is None:
+        return None, (jsonify({"error": "Enter a full http:// or https:// link"}), 400)
+    return url, None
+
+
+def prune_jobs(now=None):
+    """Forget finished jobs older than JOB_TTL_SECONDS and delete their files."""
+    now = time.time() if now is None else now
+    for job_id, job in list(jobs.items()):
+        if job.get("status") == "downloading":
+            continue
+        if now - job.get("created", now) < JOB_TTL_SECONDS:
+            continue
+        path = job.get("file")
+        if path:
+            try:
+                os.remove(path)
+            except OSError:
+                pass
+        jobs.pop(job_id, None)
 
 
 _cookies_tmp_path = None
@@ -94,7 +157,8 @@ def build_download_cmd(out_template, url, format_choice, format_id):
     else:
         cmd += ["-f", "bestvideo+bestaudio/best", "--merge-output-format", "mp4"]
 
-    cmd.append(url)
+    # "--" ends option parsing, so the URL can never be read as a yt-dlp option.
+    cmd += ["--", url]
     return cmd
 
 
@@ -186,12 +250,11 @@ def health():
 
 @app.route("/api/info", methods=["POST"])
 def get_info():
-    data = request.json
-    url = data.get("url", "").strip()
-    if not url:
-        return jsonify({"error": "No URL provided"}), 400
+    url, bad = request_url()
+    if bad:
+        return bad
 
-    cmd = ytdlp_cmd("--no-playlist", "-j", url)
+    cmd = ytdlp_cmd("--no-playlist", "-j", "--", url)
     try:
         result = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
         if result.returncode != 0:
@@ -232,12 +295,11 @@ def get_info():
 
 @app.route("/api/playlist", methods=["POST"])
 def get_playlist_info():
-    data = request.json
-    url = data.get("url", "").strip()
-    if not url:
-        return jsonify({"error": "No URL provided"}), 400
+    url, bad = request_url()
+    if bad:
+        return bad
 
-    cmd = ytdlp_cmd("--flat-playlist", "-J", url)
+    cmd = ytdlp_cmd("--flat-playlist", "-J", "--", url)
     try:
         result = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
         if result.returncode != 0:
@@ -255,17 +317,26 @@ def get_playlist_info():
 
 @app.route("/api/download", methods=["POST"])
 def start_download():
-    data = request.json
-    url = data.get("url", "").strip()
+    url, bad = request_url()
+    if bad:
+        return bad
+    data = request.get_json(silent=True)
     format_choice = data.get("format", "video")
     format_id = data.get("format_id")
     title = data.get("title", "")
+    if format_id is not None and not (
+        isinstance(format_id, str) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._=:-]{0,79}", format_id)
+    ):
+        return jsonify({"error": "Invalid format"}), 400
 
-    if not url:
-        return jsonify({"error": "No URL provided"}), 400
-
+    prune_jobs()
     job_id = uuid.uuid4().hex[:10]
-    jobs[job_id] = {"status": "downloading", "url": url, "title": title}
+    jobs[job_id] = {
+        "status": "downloading",
+        "url": url,
+        "title": title,
+        "created": time.time(),
+    }
 
     thread = threading.Thread(target=run_download, args=(job_id, url, format_choice, format_id))
     thread.daemon = True
