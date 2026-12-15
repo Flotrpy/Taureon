@@ -5,141 +5,143 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Taureon — Free Media Downloader</title>
   <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="preload" href="/static/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+  <meta name="color-scheme" content="light dark">
   <style>
+    @font-face { font-family: 'Inter Variable'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('/static/fonts/inter-var.woff2') format('woff2'); }
+    @font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 400; font-display: swap; src: url('/static/fonts/jetbrains-mono-400.woff2') format('woff2'); }
+    @font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 500; font-display: swap; src: url('/static/fonts/jetbrains-mono-500.woff2') format('woff2'); }
+
     :root {
-      --bg: #f4f1eb;
-      --fg: #3a3a38;
-      --accent: #e85d2a;
-      --accent-hover: #d04e1f;
-      --muted: #9c9889;
-      --card: #fff;
-      --card-border: #e2ded6;
-      --success: #2d8a4e;
-      --error: #c43d3d;
-      --radius: 14px;
-      --shimmer: linear-gradient(90deg, #ebe8e2 25%, #f0ede7 50%, #ebe8e2 75%);
+      color-scheme: light dark;
+      --bg: #f7f8fa;
+      --fg: #14181f;
+      --muted: #4d5666;
+      --card: #ffffff;
+      --card-border: #d9dde4;
+      --field: #ffffff;
+      --accent: #0072b2;
+      --accent-hover: #005f96;
+      --on-accent: #ffffff;
+      --success: #007a5a;
+      --error: #b34700;
+      --track: #e4e7ec;
+      --radius: 10px;
+      --sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --shimmer: linear-gradient(90deg, #e4e7ec 25%, #eef0f4 50%, #e4e7ec 75%);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0e1116;
+        --fg: #e8ebf0;
+        --muted: #a4adbb;
+        --card: #161b22;
+        --card-border: #2c333d;
+        --field: #161b22;
+        --accent: #56b4e9;
+        --accent-hover: #7cc6f0;
+        --on-accent: #06121c;
+        --success: #4fd1a5;
+        --error: #ff8a5c;
+        --track: #2c333d;
+        --shimmer: linear-gradient(90deg, #1d232c 25%, #252c37 50%, #1d232c 75%);
+      }
     }
 
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
     body {
-      font-family: 'DM Mono', monospace;
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.5;
       background: var(--bg);
       color: var(--fg);
       min-height: 100vh;
       overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
     }
 
-    body::after {
-      content: '';
-      position: fixed;
-      inset: 0;
-      opacity: 0.03;
-      pointer-events: none;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
-      background-size: 128px;
-    }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
     .page {
-      max-width: 620px;
+      max-width: 680px;
       margin: 0 auto;
-      padding: 60px 24px 80px;
+      padding: 56px 24px 80px;
     }
 
-    .brand { margin-bottom: 48px; }
+    .brand { margin-bottom: 32px; display: flex; align-items: center; gap: 12px; }
+    .brand svg { width: 32px; height: 32px; flex: none; }
     .brand h1 {
-      font-family: 'Instrument Serif', serif;
-      font-size: 4.2rem;
-      font-weight: 400;
-      letter-spacing: -0.03em;
-      line-height: 1;
+      font-size: 1.5rem;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
       color: var(--fg);
     }
-    .brand h1 em { font-style: italic; color: var(--accent); }
-    .brand p {
-      margin-top: 10px;
-      font-size: 0.78rem;
-      color: var(--muted);
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
+    .brand p { margin-top: 2px; font-size: 0.875rem; color: var(--muted); }
 
     textarea {
       width: 100%;
-      padding: 18px 20px;
-      border: 1.5px solid var(--card-border);
+      padding: 14px 16px;
+      border: 1px solid var(--card-border);
       border-radius: var(--radius);
-      background: var(--card);
+      background: var(--field);
       color: var(--fg);
-      font-family: 'DM Mono', monospace;
-      font-size: 0.88rem;
+      font-family: var(--mono);
+      font-size: 0.875rem;
       outline: none;
-      resize: none;
-      min-height: 56px;
-      transition: border-color 0.25s, box-shadow 0.25s;
+      resize: vertical;
+      min-height: 76px;
+      transition: border-color 0.15s, box-shadow 0.15s;
       margin-bottom: 6px;
     }
-    textarea:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(232, 93, 42, 0.08);
-    }
+    textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
     textarea::placeholder { color: var(--muted); }
 
-    .hint {
-      font-size: 0.7rem;
-      color: var(--muted);
-      margin-bottom: 20px;
-      letter-spacing: 0.02em;
-    }
+    .hint { font-size: 0.8125rem; color: var(--muted); margin-bottom: 20px; }
 
-    .controls {
-      display: flex;
-      gap: 10px;
-      margin-bottom: 6px;
-      align-items: center;
-    }
+    .controls { display: flex; gap: 10px; margin-bottom: 6px; align-items: stretch; }
     .pill-group {
       display: flex;
-      border: 1.5px solid var(--card-border);
-      border-radius: 10px;
-      overflow: hidden;
+      padding: 3px;
+      gap: 2px;
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
       background: var(--card);
     }
     .pill {
-      padding: 9px 18px;
-      font-family: 'DM Mono', monospace;
-      font-size: 0.76rem;
+      padding: 7px 16px;
+      font-family: var(--sans);
+      font-size: 0.875rem;
+      font-weight: 550;
       border: none;
+      border-radius: 7px;
       background: transparent;
       color: var(--muted);
       cursor: pointer;
-      transition: all 0.2s;
-      letter-spacing: 0.03em;
-      text-transform: uppercase;
+      transition: background-color 0.15s, color 0.15s;
     }
     .pill.active { background: var(--fg); color: var(--bg); }
-    .pill:not(.active):hover { color: var(--fg); }
+    .pill:not(.active):hover { color: var(--fg); background: color-mix(in srgb, var(--fg) 7%, transparent); }
 
     .fetch-btn {
       flex: 1;
+      min-height: 44px;
       padding: 10px 20px;
       border: none;
-      border-radius: 10px;
+      border-radius: var(--radius);
       background: var(--accent);
-      color: #fff;
-      font-family: 'DM Mono', monospace;
-      font-size: 0.82rem;
-      font-weight: 500;
+      color: var(--on-accent);
+      font-family: var(--sans);
+      font-size: 0.9375rem;
+      font-weight: 600;
       cursor: pointer;
-      transition: background 0.2s, transform 0.1s;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
+      transition: background-color 0.15s, transform 0.1s;
     }
     .fetch-btn:hover { background: var(--accent-hover); }
-    .fetch-btn:active { transform: scale(0.98); }
-    .fetch-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+    .fetch-btn:active { transform: scale(0.99); }
+    .fetch-btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
 
     /* Cards */
     .cards { margin-top: 24px; }
@@ -147,266 +149,172 @@
     .card {
       display: flex;
       gap: 14px;
-      border: 1.5px solid var(--card-border);
+      border: 1px solid var(--card-border);
       border-radius: var(--radius);
       background: var(--card);
-      padding: 14px;
+      padding: 12px;
       margin-bottom: 10px;
-      animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
     }
     @keyframes slideUp {
-      from { opacity: 0; transform: translateY(12px); }
+      from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
     .card-thumb {
-      width: 120px;
-      min-width: 120px;
+      width: 128px;
+      min-width: 128px;
       height: 80px;
-      border-radius: 8px;
+      border-radius: 6px;
       overflow: hidden;
-      background: var(--card-border);
+      background: var(--track);
       flex-shrink: 0;
       position: relative;
     }
-    .card-thumb img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    /* No-thumbnail icon */
-    .card-thumb .no-thumb {
-      width: 100%;
-      height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--muted);
-    }
-    .card-thumb .no-thumb svg {
-      width: 28px;
-      height: 28px;
-      opacity: 0.5;
-    }
+    .card-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .card-thumb .no-thumb { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: var(--muted); }
+    .card-thumb .no-thumb svg { width: 28px; height: 28px; opacity: 0.8; }
 
     /* Shimmer skeleton for loading state */
-    .card-thumb.loading {
-      background: var(--shimmer);
-      background-size: 200% 100%;
-      animation: shimmer 1.5s infinite;
-    }
-    .skeleton-line {
-      height: 12px;
-      border-radius: 4px;
-      background: var(--shimmer);
-      background-size: 200% 100%;
-      animation: shimmer 1.5s infinite;
-      margin-bottom: 6px;
-    }
+    .card-thumb.loading { background: var(--shimmer); background-size: 200% 100%; animation: shimmer 1.5s infinite; }
+    .skeleton-line { height: 12px; border-radius: 4px; background: var(--shimmer); background-size: 200% 100%; animation: shimmer 1.5s infinite; margin-bottom: 6px; }
     .skeleton-line.short { width: 40%; height: 10px; }
     .skeleton-line.medium { width: 75%; }
-    @keyframes shimmer {
-      0% { background-position: 200% 0; }
-      100% { background-position: -200% 0; }
-    }
+    @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
 
-    .card-body {
-      flex: 1;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-    }
+    .card-body { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
     .card-title {
-      font-family: 'Instrument Serif', serif;
-      font-size: 1rem;
-      line-height: 1.3;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      line-height: 1.35;
       color: var(--fg);
       margin-bottom: 2px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
-    .card-meta {
-      font-size: 0.68rem;
-      color: var(--muted);
-      letter-spacing: 0.03em;
-      text-transform: uppercase;
-      margin-bottom: 8px;
-    }
+    .card-meta { font-family: var(--mono); font-size: 0.75rem; color: var(--muted); margin-bottom: 8px; }
 
-    .card-actions {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
+    .card-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 
     .card-dl-btn {
       padding: 6px 14px;
+      min-height: 32px;
       border: none;
       border-radius: 7px;
       background: var(--fg);
       color: var(--bg);
-      font-family: 'DM Mono', monospace;
-      font-size: 0.7rem;
-      font-weight: 500;
+      font-family: var(--sans);
+      font-size: 0.8125rem;
+      font-weight: 600;
       cursor: pointer;
-      transition: all 0.2s;
-      letter-spacing: 0.03em;
-      text-transform: uppercase;
+      transition: background-color 0.15s, opacity 0.15s;
     }
-    .card-dl-btn:hover { background: #2d2d2a; }
+    .card-dl-btn:hover { opacity: 0.88; }
     .card-dl-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-    .card-dl-btn.done { background: var(--success); color: #fff; }
-    .card-dl-btn.error { background: var(--error); color: #fff; }
+    .card-dl-btn.done { background: var(--success); color: var(--bg); }
+    .card-dl-btn.error { background: var(--error); color: var(--bg); }
 
-    .card-status {
-      font-size: 0.68rem;
-      color: var(--muted);
-    }
-    .card-status.downloading { color: var(--accent); }
-    .progress { height: 4px; margin-top: 6px; border-radius: 2px; background: rgba(0,0,0,0.08); overflow: hidden; }
+    .card-status { font-size: 0.8125rem; color: var(--muted); }
+    .card-status.downloading { color: var(--accent); font-weight: 550; }
+    .progress { height: 4px; margin-top: 8px; border-radius: 2px; background: var(--track); overflow: hidden; }
     .progress-bar { height: 100%; background: var(--accent); transition: width 0.4s ease; }
-    .card-status.done { color: var(--success); }
+    .card-status.done { color: var(--success); font-family: var(--mono); font-size: 0.75rem; overflow-wrap: anywhere; }
     .card-status.error { color: var(--error); }
 
     .q-chip {
-      padding: 4px 10px;
-      border: 1.5px solid var(--card-border);
+      padding: 3px 10px;
+      min-height: 28px;
+      border: 1px solid var(--card-border);
       border-radius: 6px;
       background: transparent;
       color: var(--muted);
-      font-family: 'DM Mono', monospace;
-      font-size: 0.65rem;
+      font-family: var(--mono);
+      font-size: 0.75rem;
       cursor: pointer;
-      transition: all 0.2s;
+      transition: border-color 0.15s, color 0.15s, background-color 0.15s;
     }
-    .q-chip.active {
-      border-color: var(--fg);
-      color: var(--fg);
-      background: rgba(26,26,24,0.04);
-    }
-    .q-chip:hover:not(.active) { border-color: var(--muted); }
+    .q-chip.active { border-color: var(--accent); color: var(--fg); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+    .q-chip:hover:not(.active) { border-color: var(--muted); color: var(--fg); }
 
     /* Error card */
-    .card.card-error {
-      border-color: rgba(196, 61, 61, 0.2);
-      background: rgba(196, 61, 61, 0.03);
-    }
-    .card-error-icon {
-      width: 100%;
-      height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: rgba(196, 61, 61, 0.08);
-      color: var(--error);
-    }
-    .card-error-icon svg {
-      width: 24px;
-      height: 24px;
-    }
-    .card-error-msg {
-      font-size: 0.72rem;
-      color: var(--error);
-      margin-top: 2px;
-      line-height: 1.4;
-    }
-    .card-error-url {
-      font-size: 0.65rem;
-      color: var(--muted);
-      word-break: break-all;
-      margin-top: 4px;
-    }
+    .card.card-error { border-color: color-mix(in srgb, var(--error) 45%, var(--card-border)); }
+    .card-error-icon { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--error) 12%, transparent); color: var(--error); }
+    .card-error-icon svg { width: 24px; height: 24px; }
+    .card-error-msg { font-size: 0.8125rem; color: var(--error); margin-top: 2px; line-height: 1.4; }
+    .card-error-url { font-family: var(--mono); font-size: 0.75rem; color: var(--muted); word-break: break-all; margin-top: 4px; }
 
     /* Download all bar */
-    .dl-all-bar {
-      display: flex;
-      gap: 10px;
-      margin-top: 16px;
-    }
+    .dl-all-bar { display: flex; gap: 10px; margin-top: 16px; }
     .dl-all-btn {
       flex: 1;
+      min-height: 44px;
       padding: 12px;
       border: none;
-      border-radius: 10px;
+      border-radius: var(--radius);
       background: var(--fg);
       color: var(--bg);
-      font-family: 'DM Mono', monospace;
-      font-size: 0.82rem;
-      font-weight: 500;
+      font-family: var(--sans);
+      font-size: 0.9375rem;
+      font-weight: 600;
       cursor: pointer;
-      transition: all 0.2s;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
+      transition: opacity 0.15s;
     }
-    .dl-all-btn:hover { background: #2d2d2a; }
+    .dl-all-btn:hover { opacity: 0.88; }
     .dl-all-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
-    .spin {
-      display: inline-block;
-      width: 10px; height: 10px;
-      border: 2px solid currentColor;
-      border-right-color: transparent;
-      border-radius: 50%;
-      animation: spin 0.6s linear infinite;
-      vertical-align: middle;
-    }
+    .spin { display: inline-block; width: 10px; height: 10px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin 0.6s linear infinite; vertical-align: middle; }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    .footer {
-      margin-top: 48px;
-      text-align: center;
-      font-size: 0.68rem;
-      color: var(--muted);
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      line-height: 1.8;
+    .footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--card-border); font-size: 0.8125rem; color: var(--muted); line-height: 1.8; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .card, .card-thumb.loading, .skeleton-line { animation: none; }
+      .spin { animation-duration: 1.6s; }
+      .progress-bar, .fetch-btn, .pill, .q-chip, textarea { transition: none; }
     }
 
     /* Mobile */
     @media (max-width: 500px) {
-      .brand h1 { font-size: 3rem; }
-      .page { padding: 40px 16px 60px; }
+      .page { padding: 32px 16px 60px; }
       .card { flex-direction: column; gap: 10px; }
-      .card-thumb {
-        width: 100%;
-        min-width: unset;
-        height: 160px;
-      }
+      .card-thumb { width: 100%; min-width: unset; height: 160px; }
       .card-title { white-space: normal; }
       .controls { flex-wrap: wrap; }
-      .fetch-btn { width: 100%; }
+      .pill-group { width: 100%; }
+      .pill { flex: 1; }
+      .fetch-btn { width: 100%; flex-basis: 100%; }
     }
   </style>
 </head>
 <body>
   <div class="page">
-    <div class="brand">
-      <h1>Taur<em>eon</em></h1>
-      <p>Free media downloader</p>
-    </div>
+    <header class="brand">
+      <svg viewBox="0 0 128 128" aria-hidden="true"><circle cx="64" cy="64" r="56" fill="var(--accent)"/><path d="m53 49 27 15-27 15z" fill="var(--on-accent)"/></svg>
+      <div>
+        <h1>Taureon</h1>
+        <p>Free media downloader</p>
+      </div>
+    </header>
 
-    <textarea id="urls" placeholder="Paste one or more URLs..." rows="2"></textarea>
+    <textarea id="urls" aria-label="Video or audio URLs" placeholder="Paste one or more URLs..." rows="2"></textarea>
     <p class="hint">Multiple links? Separate with spaces, commas, or newlines.</p>
 
     <div class="controls">
-      <div class="pill-group">
-        <button class="pill active" data-format="video" onclick="setFormat(this)">MP4</button>
-        <button class="pill" data-format="audio" onclick="setFormat(this)">MP3</button>
+      <div class="pill-group" role="group" aria-label="Format">
+        <button class="pill active" aria-pressed="true" data-format="video" onclick="setFormat(this)">MP4</button>
+        <button class="pill" aria-pressed="false" data-format="audio" onclick="setFormat(this)">MP3</button>
       </div>
       <button class="fetch-btn" id="goBtn" onclick="go()">Fetch</button>
     </div>
 
-    <div id="cards" class="cards"></div>
+    <div id="cards" class="cards" aria-live="polite"></div>
 
-    <div class="footer">
+    <footer class="footer">
       YouTube &middot; TikTok &middot; Instagram &middot; Twitter/X &middot; Reddit &middot; Facebook<br>
       Vimeo &middot; Twitch &middot; Dailymotion &middot; SoundCloud &middot; Loom &middot; Streamable<br>
       Pinterest &middot; Tumblr &middot; Threads &middot; LinkedIn &middot; 1000+ more
-    </div>
+    </footer>
   </div>
 
   <script>
@@ -414,8 +322,9 @@
     let cardData = [];
 
     function setFormat(btn) {
-      document.querySelectorAll('.pill').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.pill').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-pressed', 'false'); });
       btn.classList.add('active');
+      btn.setAttribute('aria-pressed', 'true');
       currentFormat = btn.dataset.format;
     }
 
@@ -578,7 +487,7 @@
       let qualityChips = '';
       if (!isAudio && c.formats && c.formats.length > 1) {
         qualityChips = c.formats.map(f =>
-          `<button class="q-chip${f.id === c.selectedFormatId ? ' active' : ''}" onclick="pickFormat(${idx}, '${f.id}')">${f.label}</button>`
+          `<button class="q-chip${f.id === c.selectedFormatId ? ' active' : ''}" aria-pressed="${f.id === c.selectedFormatId}" onclick="pickFormat(${idx}, '${f.id}')">${f.label}</button>`
         ).join('');
       }
 

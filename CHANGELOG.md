@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- Page redesign: neutral light and dark themes that follow the system setting, Inter and JetBrains Mono
+  served from `static/fonts` (no requests to Google Fonts), a blue accent, a visible focus ring,
+  `aria-pressed` on the format and quality buttons, and reduced-motion support.
+- `vercel.json` copies `static/` recursively so the font folder is deployed.
+
 ## 0.1.0 — 2026-12-15
 
 First tagged release of Taureon, a small web page for downloading videos and audio with yt-dlp.
