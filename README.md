@@ -62,6 +62,7 @@ You change these with environment variables:
 | `PORT` | `8899` | The port the server uses. |
 | `HOST` | `127.0.0.1` | Who can reach it. Use `0.0.0.0` so other devices on your network can open it. |
 | `RECLIP_NO_UPDATE` | not set | Set to `1` to skip the yt-dlp update at startup. |
+| `JOB_TTL_SECONDS` | `3600` | How long a finished download stays on the server before it and its file are deleted. |
 
 `YTDLP_COOKIES` and `YTDLP_COOKIES_CONTENT` are optional and only needed for sites that ask you to be logged in (YouTube often does when Taureon runs on a cloud server):
 
